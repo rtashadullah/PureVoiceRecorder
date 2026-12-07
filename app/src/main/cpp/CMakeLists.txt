@@ -26,7 +26,22 @@ if(NOT EXISTS "${RNNOISE_INCLUDE_DIR}/rnnoise.h")
 endif()
 
 # RNNoise library sources (from upstream Makefile.am RNNOISE_SOURCES).
-# Note: rnnoise_data.c/h are generated/downloaded by rnnoise/download_model.sh.
+# rnnoise_data.c/h are generated/downloaded by rnnoise/download_model.sh.
+# We also accept a copy in app/src/main/cpp/ (checked into this repo) so CI builds work
+# without running the download script inside the rnnoise checkout.
+set(_RNNOISE_DATA_C "${RNNOISE_SRC_DIR}/rnnoise_data.c")
+set(_RNNOISE_DATA_H "${RNNOISE_SRC_DIR}/rnnoise_data.h")
+if(NOT EXISTS "${_RNNOISE_DATA_C}")
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/rnnoise_data.c")
+        set(_RNNOISE_DATA_C "${CMAKE_CURRENT_SOURCE_DIR}/rnnoise_data.c")
+    endif()
+endif()
+if(NOT EXISTS "${_RNNOISE_DATA_H}")
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/rnnoise_data.h")
+        set(_RNNOISE_DATA_H "${CMAKE_CURRENT_SOURCE_DIR}/rnnoise_data.h")
+    endif()
+endif()
+
 set(RNNOISE_SOURCES
     ${RNNOISE_SRC_DIR}/denoise.c
     ${RNNOISE_SRC_DIR}/rnn.c
@@ -36,17 +51,18 @@ set(RNNOISE_SOURCES
     ${RNNOISE_SRC_DIR}/nnet.c
     ${RNNOISE_SRC_DIR}/nnet_default.c
     ${RNNOISE_SRC_DIR}/parse_lpcnet_weights.c
-    ${RNNOISE_SRC_DIR}/rnnoise_data.c
+    ${_RNNOISE_DATA_C}
     ${RNNOISE_SRC_DIR}/rnnoise_tables.c
 )
 
 foreach(_src IN LISTS RNNOISE_SOURCES)
     if(NOT EXISTS "${_src}")
-        message(FATAL_ERROR
-            "RNNoise source not found: ${_src}\n"
-            "Make sure you cloned Xiph RNNoise into app/src/main/cpp/rnnoise and ran ./download_model.sh in that directory to fetch rnnoise_data.c/h.")
+        message(FATAL_ERROR "RNNoise source not found: ${_src}\nMake sure you cloned Xiph RNNoise into app/src/main/cpp/rnnoise and ran ./download_model.sh (or keep rnnoise_data.c/h in app/src/main/cpp/).")
     endif()
 endforeach()
+if(NOT EXISTS "${_RNNOISE_DATA_H}")
+    message(FATAL_ERROR "RNNoise header not found: ${_RNNOISE_DATA_H}")
+endif()
 
 message(STATUS "RNNoise sources: ${RNNOISE_SOURCES}")
 
@@ -54,6 +70,7 @@ add_library(rnnoise STATIC ${RNNOISE_SOURCES})
 target_include_directories(rnnoise PUBLIC
     ${RNNOISE_INCLUDE_DIR}
     ${RNNOISE_SRC_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}
 )
 target_compile_options(rnnoise PRIVATE -O3 -fPIC -Wno-unused-function -Wno-unused-parameter)
 if(ANDROID)

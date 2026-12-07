@@ -10,3 +10,9 @@
 app/build/
 *.apk
 *.aab
+
+# RNNoise model download artifacts (large)
+/app/src/main/cpp/rnnoise/rnnoise_data-*.tar.gz
+/app/src/main/cpp/rnnoise/models/
+/app/src/main/cpp/rnnoise/src/rnnoise_data_little.c
+/app/src/main/cpp/rnnoise/src/rnnoise_data_little.h
