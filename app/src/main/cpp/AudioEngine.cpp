@@ -115,7 +115,7 @@ bool AudioEngine::openStream(int32_t usbDeviceId) {
     builder.setSampleRate(kSampleRate);
     builder.setInputPreset(oboe::InputPreset::Unprocessed);
     builder.setDataCallback(this);
-    builder.setErrorCallback(this);
+    builder.setErrorCallback(static_cast<oboe::AudioStreamErrorCallback*>(this));
 
     // Bind to specific USB device if provided.
     if (usbDeviceId >= 0) {

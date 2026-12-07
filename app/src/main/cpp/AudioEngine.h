@@ -16,7 +16,8 @@
 // Forward declare RNNoise state to avoid including rnnoise.h in header consumers.
 struct DenoiseState;
 
-class AudioEngine : public oboe::AudioStreamDataCallback {
+class AudioEngine : public oboe::AudioStreamDataCallback,
+                    public oboe::AudioStreamErrorCallback {
 public:
     AudioEngine();
     ~AudioEngine() override;
@@ -31,7 +32,7 @@ public:
             void* audioData,
             int32_t numFrames) override;
 
-    void onErrorAfterClose(oboe::AudioStream* /*audioStream*/, oboe::Result /*error*/) override;
+    void onErrorAfterClose(oboe::AudioStream* audioStream, oboe::Result error) override;
 
     // Controls (thread-safe, lock-free atomics).
     void setNoiseSuppressionEnabled(bool enabled);
