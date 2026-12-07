@@ -10,7 +10,7 @@ find_package(oboe REQUIRED CONFIG)
 
 # ---- RNNoise ----
 # Expect Xiph RNNoise sources cloned into ${CMAKE_CURRENT_SOURCE_DIR}/rnnoise
-# Supported layouts:
+# Supported layout:
 #   rnnoise/include/rnnoise.h
 #   rnnoise/src/*.c
 set(RNNOISE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/rnnoise)
@@ -25,17 +25,28 @@ if(NOT EXISTS "${RNNOISE_INCLUDE_DIR}/rnnoise.h")
         "  git clone --depth 1 https://github.com/xiph/rnnoise.git app/src/main/cpp/rnnoise")
 endif()
 
-# Collect RNNoise C sources, excluding the demo program.
-file(GLOB RNNOISE_SOURCES "${RNNOISE_SRC_DIR}/*.c")
-if(RNNOISE_SOURCES)
-    list(FILTER RNNOISE_SOURCES EXCLUDE REGEX ".*rnnoise_demo\\.c$")
-endif()
+# RNNoise library sources (from upstream Makefile.am RNNOISE_SOURCES).
+# Note: rnnoise_data.c/h are generated/downloaded by rnnoise/download_model.sh.
+set(RNNOISE_SOURCES
+    ${RNNOISE_SRC_DIR}/denoise.c
+    ${RNNOISE_SRC_DIR}/rnn.c
+    ${RNNOISE_SRC_DIR}/pitch.c
+    ${RNNOISE_SRC_DIR}/kiss_fft.c
+    ${RNNOISE_SRC_DIR}/celt_lpc.c
+    ${RNNOISE_SRC_DIR}/nnet.c
+    ${RNNOISE_SRC_DIR}/nnet_default.c
+    ${RNNOISE_SRC_DIR}/parse_lpcnet_weights.c
+    ${RNNOISE_SRC_DIR}/rnnoise_data.c
+    ${RNNOISE_SRC_DIR}/rnnoise_tables.c
+)
 
-if(NOT RNNOISE_SOURCES)
-    message(FATAL_ERROR
-        "No RNNoise .c sources found in ${RNNOISE_SRC_DIR}.\n"
-        "Clone Xiph RNNoise into app/src/main/cpp/rnnoise.")
-endif()
+foreach(_src IN LISTS RNNOISE_SOURCES)
+    if(NOT EXISTS "${_src}")
+        message(FATAL_ERROR
+            "RNNoise source not found: ${_src}\n"
+            "Make sure you cloned Xiph RNNoise into app/src/main/cpp/rnnoise and ran ./download_model.sh in that directory to fetch rnnoise_data.c/h.")
+    endif()
+endforeach()
 
 message(STATUS "RNNoise sources: ${RNNOISE_SOURCES}")
 
